@@ -76,6 +76,9 @@ export default async function BuscarPage({ searchParams }: PageProps) {
         </aside>
         {/* Results */}
         <div className="flex-1 min-w-0">
+          <h1 className="text-xl font-bold text-slate-800 mb-6">
+            {sp.query ? `Resultados para "${sp.query}"` : sp.brand ? `Autos ${sp.brand}` : "Buscar autos"}
+          </h1>
           <Suspense fallback={
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {Array.from({ length: 12 }).map((_, i) => (
