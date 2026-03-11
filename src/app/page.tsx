@@ -1,65 +1,80 @@
-import Image from "next/image";
+import Link from "next/link"
+import { SearchBar } from "@/components/search-bar"
+import { StatsBanner } from "@/components/stats-banner"
+import { CarGrid } from "@/components/car-grid"
+import { Badge } from "@/components/ui/badge"
+import { POPULAR_BRANDS } from "@/lib/constants"
+import { createClient } from "@/lib/supabase/server"
+import { Suspense } from "react"
 
-export default function Home() {
+export const revalidate = 300 // revalidate every 5 minutes
+
+async function RecentCars() {
+  const supabase = await createClient()
+  const { data } = await supabase.rpc("search_cars", {
+    p_sort_by: "recent",
+    p_page: 1,
+    p_per_page: 12,
+  })
+
+  const cars = data?.data || []
+  return <CarGrid cars={cars} />
+}
+
+export default function HomePage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <>
+      {/* Hero */}
+      <section className="bg-[#1a1a2e] text-white py-16 md:py-24">
+        <div className="container mx-auto px-4 text-center">
+          <h1 className="text-3xl md:text-5xl font-bold mb-4">
+            Todos los autos en venta de{" "}
+            <span className="text-[#4361ee]">Tucumán</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-gray-400 mb-8 max-w-2xl mx-auto">
+            Compará precios de múltiples sitios en un solo lugar. Datos actualizados de MercadoLibre, DeRuedas, AutoCosmos y más.
           </p>
+          <div className="max-w-2xl mx-auto mb-8">
+            <SearchBar size="large" />
+          </div>
+          <Suspense fallback={<div className="h-6" />}>
+            <StatsBanner />
+          </Suspense>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* Popular brands */}
+      <section className="container mx-auto px-4 py-8">
+        <h2 className="text-lg font-semibold mb-4">Marcas populares</h2>
+        <div className="flex flex-wrap gap-2 mb-8">
+          {POPULAR_BRANDS.map((brand) => (
+            <Link key={brand} href={`/buscar?brand=${encodeURIComponent(brand)}`}>
+              <Badge variant="outline" className="cursor-pointer hover:bg-[#4361ee] hover:text-white hover:border-[#4361ee] transition-colors px-3 py-1.5">
+                {brand}
+              </Badge>
+            </Link>
+          ))}
         </div>
-      </main>
-    </div>
-  );
+      </section>
+
+      {/* Recent listings */}
+      <section className="container mx-auto px-4 pb-12">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-semibold">Publicaciones recientes</h2>
+          <Link href="/buscar" className="text-sm text-[#4361ee] hover:underline">
+            Ver todos →
+          </Link>
+        </div>
+        <Suspense fallback={
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="h-72 bg-white rounded-lg animate-pulse" />
+            ))}
+          </div>
+        }>
+          <RecentCars />
+        </Suspense>
+      </section>
+    </>
+  )
 }
