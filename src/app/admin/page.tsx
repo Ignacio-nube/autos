@@ -1,7 +1,8 @@
 import { createClient } from "@/lib/supabase/server"
 import { StatCard } from "@/components/admin/stat-card"
-import { Car, Globe, Activity, TrendingUp, AlertCircle, CheckCircle, Clock } from "lucide-react"
+import { Car, Globe, Activity, TrendingUp, AlertCircle, CheckCircle, Clock, Star } from "lucide-react"
 import { formatDate } from "@/lib/utils"
+import Link from "next/link"
 
 export const revalidate = 60
 
@@ -15,12 +16,14 @@ export default async function AdminDashboardPage() {
     { count: totalSources },
     { data: sources },
     { data: recentLogs },
+    { count: pendingSubmissions },
   ] = await Promise.all([
     supabase.from("cars").select("*", { count: "exact", head: true }),
     supabase.from("cars").select("*", { count: "exact", head: true }).eq("is_active", true),
     supabase.from("sources").select("*", { count: "exact", head: true }).eq("is_active", true),
     supabase.from("sources").select("*").order("name"),
     supabase.from("scrape_logs").select("*, sources(name, slug)").order("started_at", { ascending: false }).limit(10),
+    supabase.from("car_submissions").select("*", { count: "exact", head: true }).eq("status", "pending"),
   ])
 
   // Today's new cars
@@ -52,6 +55,22 @@ export default async function AdminDashboardPage() {
         <StatCard title="Fuentes activas" value={totalSources || 0} subtitle="de 6 fuentes" icon={Globe} color="purple" />
         <StatCard title="Última ejecución" value={recentLogs?.[0] ? (recentLogs[0].status === "success" ? "OK" : recentLogs[0].status === "error" ? "Error" : "—") : "—"} subtitle={recentLogs?.[0]?.finished_at ? formatDate(recentLogs[0].finished_at) : "Sin datos"} icon={Activity} color={recentLogs?.[0]?.status === "success" ? "green" : recentLogs?.[0]?.status === "error" ? "red" : "blue"} />
       </div>
+
+      {/* Pending submissions alert */}
+      {(pendingSubmissions || 0) > 0 && (
+        <Link href="/admin/publicaciones" className="flex items-center gap-3 bg-yellow-50 border border-yellow-200 rounded-xl px-5 py-3 mb-6 hover:bg-yellow-100 transition-colors">
+          <div className="w-8 h-8 rounded-lg bg-yellow-100 flex items-center justify-center shrink-0">
+            <Star className="h-4 w-4 text-yellow-600 fill-yellow-500" />
+          </div>
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-yellow-800">
+              {pendingSubmissions} publicación{(pendingSubmissions || 0) > 1 ? "es" : ""} pendiente{(pendingSubmissions || 0) > 1 ? "s" : ""} de revisión
+            </p>
+            <p className="text-xs text-yellow-600">Ir a Publicaciones para aprobar o rechazar</p>
+          </div>
+          <span className="text-xs font-medium text-yellow-700 underline">Ver →</span>
+        </Link>
+      )}
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         {/* Sources Status */}

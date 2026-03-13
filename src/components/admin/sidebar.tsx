@@ -2,11 +2,13 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { Car, LayoutDashboard, Globe, List, FileText, LogOut, ExternalLink } from "lucide-react"
+import { Car, LayoutDashboard, Globe, FileText, LogOut, ExternalLink, Code2, Star } from "lucide-react"
 
 const navItems = [
   { href: "/admin", icon: LayoutDashboard, label: "Dashboard", exact: true },
+  { href: "/admin/publicaciones", icon: Star, label: "Publicaciones", exact: false, badge: true },
   { href: "/admin/sources", icon: Globe, label: "Fuentes" },
+  { href: "/admin/scrapers", icon: Code2, label: "Scrapers" },
   { href: "/admin/cars", icon: Car, label: "Autos" },
   { href: "/admin/logs", icon: FileText, label: "Logs de scraping" },
 ]

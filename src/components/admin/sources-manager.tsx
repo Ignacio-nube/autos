@@ -16,7 +16,7 @@ export function SourcesManager({ sources: initialSources }: { sources: Source[] 
       const res = await fetch("/api/admin/trigger-scrape", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ source: source.slug }),
+        body: JSON.stringify({ source: source.slug, source_id: source.id }),
       })
       const data = await res.json()
       if (data.success) {

@@ -1,6 +1,11 @@
 {
   "version": 1,
   "skills": {
+    "browser": {
+      "source": "iamzhihuix/happy-claude-skills",
+      "sourceType": "github",
+      "computedHash": "f3ba13c9c99ba5651e6b428edc99540e9dfb061bedd1abe9dd1381f3a1256fed"
+    },
     "find-skills": {
       "source": "vercel-labs/skills",
       "sourceType": "github",

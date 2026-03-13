@@ -37,6 +37,10 @@ export interface Car {
   last_seen_at: string
   is_active: boolean
   fingerprint: string | null
+  // Featured / sponsored
+  is_featured?: boolean
+  is_sponsored?: boolean
+  featured_label?: string | null
   // Joined fields
   source_name?: string
   source_slug?: string
